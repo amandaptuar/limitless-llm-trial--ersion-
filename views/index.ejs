@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cognitive & Health Assessment | Get Your Instant Report</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    
+    :root {
+      --primary: #F59E0B;
+      --secondary: #10B981;
+      --bg-dark: #0f172a;
+      --bg-darker: #020617;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --glass-bg: rgba(255, 255, 255, 0.04);
+      --glass-border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--bg-darker) 0%, var(--bg-dark) 40%, #1e1b4b 70%, var(--bg-dark) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .background-blobs {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .blob-1 {
+      position: absolute;
+      top: 10%;
+      left: -100px;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(245,158,11,0.12) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .blob-2 {
+      position: absolute;
+      bottom: 10%;
+      right: -100px;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(16,185,129,0.10) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 60px 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-section {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .title {
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff 0%, var(--primary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 20px;
+    }
+
+    .subtitle {
+      font-size: 18px;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 30px;
+      line-height: 1.6;
+    }
+
+    .form-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 48px 40px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+
+    .section-block {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 30px;
+    }
+
+    .section-header {
+      color: var(--primary);
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(245, 158, 11, 0.2);
+      padding-bottom: 12px;
+      letter-spacing: 0.3px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 14px;
+      font-weight: 500;
+      color: #e2e8f0;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: #fff;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      font-family: 'Inter', sans-serif;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary) 0%, #d97706 100%);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 18px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 25px rgba(245, 158, 11, 0.3);
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 35px rgba(245, 158, 11, 0.4);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .loading-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(2, 6, 23, 0.95);
+      backdrop-filter: blur(15px);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .ai-spinner-container {
+      position: relative;
+      width: 100px;
+      height: 100px;
+      margin-bottom: 30px;
+    }
+
+    .spinner {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      border: 4px solid transparent;
+      border-top-color: var(--primary);
+      border-bottom-color: var(--secondary);
+      border-radius: 50%;
+      animation: spin 1.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+    }
+    
+    .spinner-inner {
+      position: absolute;
+      top: 15px; left: 15px;
+      width: 70px;
+      height: 70px;
+      border: 4px solid transparent;
+      border-left-color: var(--primary);
+      border-right-color: var(--secondary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite reverse;
+    }
+
+    .pulse-core {
+      position: absolute;
+      top: 35px; left: 35px;
+      width: 30px;
+      height: 30px;
+      background: var(--primary);
+      border-radius: 50%;
+      animation: pulse 1.5s ease-in-out infinite alternate;
+      box-shadow: 0 0 20px var(--primary);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    @keyframes pulse {
+      from { transform: scale(0.8); opacity: 0.8; }
+      to { transform: scale(1.2); opacity: 1; box-shadow: 0 0 30px var(--primary); }
+    }
+
+    .loading-text-container {
+      text-align: center;
+      min-height: 80px;
+    }
+
+    .loading-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 15px;
+      background: linear-gradient(135deg, #fff 0%, var(--primary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .loading-subtitle {
+      color: var(--text-muted);
+      font-size: 16px;
+      transition: opacity 0.5s ease;
+    }
+
+    @media (max-width: 768px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-panel {
+        padding: 30px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="background-blobs">
+    <div class="blob-1"></div>
+    <div class="blob-2"></div>
+  </div>
+
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="ai-spinner-container">
+      <div class="spinner"></div>
+      <div class="spinner-inner"></div>
+      <div class="pulse-core"></div>
+    </div>
+    <div class="loading-text-container">
+      <h2 class="loading-title">Limitless AI Engine Processing...</h2>
+      <p class="loading-subtitle" id="dynamicLoadingText">Initializing cognitive analysis matrix...</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="hero-section">
+      <h1 class="title">Comprehensive Cognitive & Health Audit</h1>
+      <p class="subtitle">Please fill out this detailed assessment. The more accurate your answers, the better we can tailor your limitless protocol.</p>
+    </div>
+
+    <div class="form-panel">
+      <form action="/submit" method="POST" id="assessmentForm">
+        
+        <!-- SECTION 1 -->
+        <div class="section-block">
+          <h3 class="section-header">🔹 1. Basic Information</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Name</label>
+              <input type="text" name="name" required />
+            </div>
+            <div class="form-group">
+              <label>Age</label>
+              <input type="number" name="age" required />
+            </div>
+            <div class="form-group">
+              <label>Gender</label>
+              <select name="gender" required>
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Height</label>
+              <input type="text" name="height" placeholder="e.g., 5'10&quot; or 178cm" required />
+            </div>
+            <div class="form-group">
+              <label>Current Weight</label>
+              <input type="text" name="weight" placeholder="e.g., 75 kg or 165 lbs" required />
+            </div>
+            <div class="form-group">
+              <label>Occupation Type</label>
+              <select name="occupation_type" required>
+                <option value="">Select Occupation</option>
+                <option value="sitting">Sitting / Desk Job</option>
+                <option value="active">Active Job</option>
+              </select>
+            </div>
+            <div class="form-group full-width">
+              <label>City / Lifestyle</label>
+              <select name="lifestyle" required>
+                <option value="">Select Lifestyle</option>
+                <option value="urban">Urban</option>
+                <option value="rural">Rural</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2 -->
+        <div class="section-block">
+          <h3 class="section-header">🔹 2. Goal Identification</h3>
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label>What is your primary goal?</label>
+              <select name="primary_goal" required>
+                <option value="">Select Primary Goal</option>
+                <option value="Weight loss">Weight loss</option>
+                <option value="Weight gain">Weight gain</option>
+                <option value="Inch loss">Inch loss</option>
+                <option value="Energy boost">Energy boost</option>
+                <option value="Medical improvement">Medical improvement</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Target weight or transformation goal</label>
+              <input type="text" name="target_goal" required />
+            </div>
+            <div class="form-group">
+              <label>Timeline (how soon do you want results?)</label>
+              <input type="text" name="timeline" placeholder="e.g. 3 months" required />
+            </div>
+            <div class="form-group full-width">
+              <label>Past attempts (what worked / failed?)</label>
+              <textarea name="past_attempts" rows="2" required></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 3 -->
+        <div class="section-block">
+          <h3 class="section-header">🔹 3. Daily Routine Analysis</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Wake-up time / sleep time</label>
+              <input type="text" name="sleep_times" placeholder="e.g. 7 AM to 11 PM" required />
+            </div>
+            <div class="form-group">
+              <label>Working hours</label>
+              <input type="text" name="working_hours" placeholder="e.g. 9 AM to 6 PM" required />
+            </div>
+            <div class="form-group">
+              <label>Physical activity level</label>
+              <select name="physical_activity" required>
+                <option value="">Select Level</option>
+                <option value="low">Low</option>
+                <option value="moderate">Moderate</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Screen time (approx hours/day)</label>
+              <input type="number" name="screen_time" placeholder="e.g. 8" required />
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 4 -->
+        <div class="section-block">
+          <h3 class="section-header">🔹 4. Nutrition & Eating Habits</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Number of meals per day</label>
+              <input type="number" name="meals_per_day" required />
+            </div>
+            <div class="form-group">
+              <label>Outside food frequency</label>
+              <input type="text" name="outside_food" placeholder="e.g. 2 times a week" required />
+            </div>
+            <div class="form-group full-width">
+              <label>Typical daily diet (breakfast, lunch, dinner, snacks)</label>
+              <textarea name="daily_diet" rows="2" required></textarea>
+            </div>
+            <div class="form-group">
+              <label>Water intake (liters/day)</label>
+              <input type="number" step="0.1" name="water_intake" required />
+            </div>
+            <div class="form-group">
+              <label>Tea/coffee/sugar intake</label>
+              <input type="text" name="caffeine_sugar" placeholder="e.g. 2 cups coffee, high sugar" required />
+            </div>
+            <div class="form-group">
+              <label>Late-night eating habits</label>
+              <select name="latenight_eating" required>
+                <option value="">Select</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 5 -->
+        <div class="section-block">
+          <h3 class="section-header">🔹 5. Physical Activity & Fitness</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Do you exercise?</label>
+              <select name="exercises" required>
+                <option value="">Select</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Type</label>
+              <input type="text" name="exercise_type" placeholder="walking, gym, yoga, none" required />
+            </div>
+            <div class="form-group">
+              <label>Frequency (days/week)</label>
+              <input type="number" name="exercise_frequency" placeholder="e.g. 3" required />
+            </div>
+            <div class="form-group">
+              <label>Any physical limitations or injuries</label>
+              <input type="text" name="injuries" placeholder="Leave blank if none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 6 -->
+        <div class="section-block">
+          <h3 class="section-header">🔹 6. Medical & Health Conditions</h3>
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label>Any diagnosed conditions (diabetes, thyroid, BP, etc.)</label>
+              <input type="text" name="diagnosed_conditions" placeholder="Leave blank if none" />
+            </div>
+            <div class="form-group">
+              <label>Medications currently taking</label>
+              <input type="text" name="medications" placeholder="Leave blank if none" />
+            </div>
+            <div class="form-group">
+              <label>Family medical history</label>
+              <input type="text" name="family_history" placeholder="Leave blank if none" />
+            </div>
+            <div class="form-group full-width">
+              <label>Digestive issues (acidity, constipation, bloating)</label>
+              <input type="text" name="digestive_issues" placeholder="Leave blank if none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 7 -->
+        <div class="section-block">
+          <h3 class="section-header">🔹 7. Sleep & Stress Analysis</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Sleep quality</label>
+              <select name="sleep_quality" required>
+                <option value="">Select Quality</option>
+                <option value="good">Good</option>
+                <option value="average">Average</option>
+                <option value="poor">Poor</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Sleep duration (hours)</label>
+              <input type="number" name="sleep_duration" required />
+            </div>
+            <div class="form-group">
+              <label>Stress level</label>
+              <select name="stress_level" required>
+                <option value="">Select Stress Level</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Main stress reasons</label>
+              <input type="text" name="stress_reasons" placeholder="work, family, health" required />
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 8 -->
+        <div class="section-block">
+          <h3 class="section-header">🔹 8. Body Symptoms</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Fatigue / low energy</label>
+              <select name="fatigue" required>
+                <option value="">Select Level</option>
+                <option value="None">None</option>
+                <option value="Sometimes">Sometimes</option>
+                <option value="Often">Often</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Hair fall / skin issues</label>
+              <input type="text" name="skin_hair_issues" placeholder="Specify if any" />
+            </div>
+            <div class="form-group">
+              <label>Cravings (sweet/salty)</label>
+              <input type="text" name="cravings" placeholder="Specify if any" />
+            </div>
+            <div class="form-group">
+              <label>Mood swings</label>
+              <select name="mood_swings" required>
+                <option value="">Select Frequency</option>
+                <option value="Rarely">Rarely</option>
+                <option value="Sometimes">Sometimes</option>
+                <option value="Frequently">Frequently</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 9 -->
+        <div class="section-block">
+          <h3 class="section-header">🔹 9. Lifestyle Habits</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Smoking / alcohol (if any)</label>
+              <input type="text" name="smoking_alcohol" placeholder="Specify frequency" />
+            </div>
+            <div class="form-group">
+              <label>Water intake</label>
+              <input type="text" name="water_assessment" placeholder="e.g. adequate or poor" />
+            </div>
+            <div class="form-group">
+              <label>Daily movement (steps approx)</label>
+              <input type="number" name="steps" placeholder="e.g. 5000" />
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 10 -->
+        <div class="section-block">
+          <h3 class="section-header">🔹 10. Commitment & Readiness</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Are you ready to follow a plan?</label>
+              <select name="is_ready" required>
+                <option value="">Select</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Can you give 30–60 minutes daily for your health?</label>
+              <select name="time_commitment" required>
+                <option value="">Select</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+            <div class="form-group full-width">
+              <label>Support system (family support or not)</label>
+              <input type="text" name="support_system" placeholder="Describe your support system" required />
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">
+          Submit Audit & Generate AI Report ⚡
+        </button>
+        <p style="text-align: center; margin-top: 15px; font-size: 12px; color: var(--text-muted);">
+          🔒 This is a wellness screening tool, not a medical diagnosis. Your data is processed securely.
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('assessmentForm').addEventListener('submit', function() {
+      // Show loading overlay
+      document.getElementById('loadingOverlay').style.display = 'flex';
+      
+      // Dynamic text updates for a premium feel
+      const texts = [
+        "Analyzing neuro-cognitive inputs...",
+        "Cross-referencing lifestyle factors...",
+        "Evaluating stress and sleep impacts...",
+        "Calculating estimated brain age...",
+        "Identifying primary risk indicators...",
+        "Drafting personalized limitless protocol...",
+        "Finalizing comprehensive AI report..."
+      ];
+      
+      let textIndex = 0;
+      const textElement = document.getElementById('dynamicLoadingText');
+      
+      setInterval(() => {
+        textElement.style.opacity = 0;
+        setTimeout(() => {
+          textIndex = (textIndex + 1) % texts.length;
+          textElement.innerText = texts[textIndex];
+          textElement.style.opacity = 1;
+        }, 500);
+      }, 3000);
+
+      // Disable button logic safely
+      setTimeout(() => {
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('submitBtn').innerHTML = 'Processing Data...';
+      }, 10);
+    });
+  </script>
+</body>
+</html>

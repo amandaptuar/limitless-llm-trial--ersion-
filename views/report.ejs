@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Limitless Cognitive Dashboard</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    
+    :root {
+      --primary: #F59E0B;
+      --secondary: #10B981;
+      --danger: #ef4444;
+      --bg-dark: #0f172a;
+      --bg-darker: #020617;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --glass-bg: rgba(255, 255, 255, 0.03);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --card-radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: var(--bg-darker);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .nav {
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--glass-border);
+      background: rgba(2, 6, 23, 0.9);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 22px;
+      background: linear-gradient(135deg, #fff 0%, var(--primary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .download-btn {
+      background: linear-gradient(135deg, var(--primary) 0%, #d97706 100%);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+    }
+
+    .download-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
+    }
+
+    .dashboard-container {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    #reportContent {
+      background: var(--bg-dark);
+      border-radius: 30px;
+      padding: 50px;
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+
+    /* Top Section Grid */
+    .top-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 30px;
+      margin-bottom: 40px;
+    }
+
+    .user-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--card-radius);
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .user-info h1 {
+      font-size: 32px;
+      margin-bottom: 15px;
+      font-weight: 800;
+    }
+
+    .user-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .meta-box {
+      background: rgba(15, 23, 42, 0.5);
+      padding: 12px 15px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .meta-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    .meta-val {
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .age-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 15px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(245, 158, 11, 0.05) 100%);
+      padding: 15px 25px;
+      border-radius: 16px;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .age-val {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .score-card {
+      background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 100%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--card-radius);
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .score-circle {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: conic-gradient(var(--primary) <%= parseInt(report.overallScore.score) || 0 %>%, #1e293b 0);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 15px;
+      box-shadow: 0 0 30px rgba(245, 158, 11, 0.2);
+    }
+
+    .score-inner {
+      width: 140px;
+      height: 140px;
+      background: var(--bg-dark);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .score-number {
+      font-size: 42px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .score-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin-bottom: 40px;
+    }
+
+    .card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--card-radius);
+      padding: 30px;
+      position: relative;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 25px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-title::before {
+      content: '';
+      width: 5px;
+      height: 24px;
+      background: var(--primary);
+      border-radius: 4px;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 300px;
+      width: 100%;
+    }
+
+    /* Bottom Grid */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin-bottom: 40px;
+    }
+
+    .list-box {
+      list-style: none;
+    }
+
+    .list-box li {
+      margin-bottom: 15px;
+      padding-left: 24px;
+      position: relative;
+      color: #e2e8f0;
+      font-size: 15px;
+    }
+
+    .list-box li::before {
+      content: '✓';
+      position: absolute;
+      left: 0;
+      color: var(--secondary);
+      font-weight: 900;
+    }
+
+    .risk-box li::before {
+      content: '⚠️';
+      color: var(--danger);
+      font-size: 12px;
+      top: 2px;
+    }
+
+    .trend-badge {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--secondary);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-right: 10px;
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .improvement-plan {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(16, 185, 129, 0.02) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .improvement-plan .section-title::before {
+      background: var(--secondary);
+    }
+
+    .disclaimer {
+      margin-top: 50px;
+      padding-top: 30px;
+      border-top: 1px solid var(--glass-border);
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.8;
+    }
+
+    /* Exporting PDF styles */
+    .exporting-pdf #reportContent {
+      background: #ffffff !important;
+      color: #000000 !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 40px !important;
+    }
+    .exporting-pdf .section-title { color: #000000 !important; }
+    .exporting-pdf .text-muted, .exporting-pdf .meta-label { color: #666666 !important; }
+    .exporting-pdf .meta-box { background: #fafafa !important; border-color: #eeeeee !important; }
+    .exporting-pdf .meta-val { color: #000000 !important; }
+    .exporting-pdf .list-box li, .exporting-pdf .list-box span { color: #333333 !important; }
+    .exporting-pdf .improvement-plan { background: #f0fdf4 !important; border-color: #bbf7d0 !important; }
+    .exporting-pdf .card, .exporting-pdf .user-card, .exporting-pdf .score-card { 
+      background: #fafafa !important; 
+      border-color: #dddddd !important; 
+    }
+    .exporting-pdf .score-inner { background: #ffffff !important; }
+    .exporting-pdf .score-number { color: #000000 !important; }
+
+    /* Print styles */
+    @media print {
+      body { background: #fff; color: #000; }
+      #reportContent { background: #fff; border: none; box-shadow: none; padding: 0; }
+      .nav { display: none; }
+      .card, .user-card, .score-card { border: 1px solid #ccc; background: #fafafa; }
+      .text-main, .section-title, .user-info h1 { color: #000; }
+      .text-muted { color: #666; }
+      .meta-box { background: #fff; border: 1px solid #eee; }
+      .meta-val { color: #000; }
+      .score-inner { background: #fff; }
+      .score-number { color: #000; }
+      .improvement-plan { background: #f0fdf4; border: 1px solid #bbf7d0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="nav">
+    <div class="brand">Limitless Protocol</div>
+    <button type="button" class="download-btn" id="btnDownload">
+      <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+      Export PDF
+    </button>
+  </div>
+
+  <div class="dashboard-container">
+    <div id="reportContent">
+      
+      <!-- Top Section: Info & Score -->
+      <div class="top-grid">
+        <div class="user-card">
+          <div class="user-info">
+            <h1>Cognitive Dashboard</h1>
+            <div class="user-meta">
+              <div class="meta-box">
+                <div class="meta-label">Patient Name</div>
+                <div class="meta-val"><%= user.name || 'N/A' %></div>
+              </div>
+              <div class="meta-box">
+                <div class="meta-label">Chronological Age</div>
+                <div class="meta-val"><%= user.age || 'N/A' %></div>
+              </div>
+              <div class="meta-box">
+                <div class="meta-label">Assessment Date</div>
+                <div class="meta-val"><%= new Date().toLocaleDateString() %></div>
+              </div>
+            </div>
+            
+            <div class="age-badge">
+              <span>Estimated Brain Age:</span>
+              <span class="age-val"><%= report.cognitiveAge ? report.cognitiveAge.estimatedAge : 'N/A' %></span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="score-card">
+          <div class="score-circle">
+            <div class="score-inner">
+              <span class="score-number"><%= report.overallScore ? report.overallScore.score : 0 %></span>
+              <span style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">Out of 100</span>
+            </div>
+          </div>
+          <div class="score-text"><%= report.overallScore ? report.overallScore.ratingLevel : 'N/A' %></div>
+        </div>
+      </div>
+
+      <!-- Middle Section: Charts -->
+      <div class="charts-grid">
+        <!-- Radar Chart for Brain Functions -->
+        <div class="card">
+          <h2 class="section-title">Core Brain Functions</h2>
+          <div class="chart-container">
+            <canvas id="brainRadarChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Bar Chart for Lifestyle Impacts -->
+        <div class="card">
+          <h2 class="section-title">Lifestyle Impact Factors</h2>
+          <div class="chart-container">
+            <canvas id="lifestyleBarChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Section: Detailed Lists -->
+      <div class="bottom-grid">
+        <div style="display: flex; flex-direction: column; gap: 30px;">
+          <!-- Strengths -->
+          <div class="card">
+            <h2 class="section-title">Key Strengths</h2>
+            <ul class="list-box">
+              <% (report.strengths || []).forEach(function(strength) { %>
+                <li><%= strength %></li>
+              <% }); %>
+            </ul>
+          </div>
+          
+          <!-- Risks -->
+          <div class="card" style="border-color: rgba(239, 68, 68, 0.2);">
+            <h2 class="section-title" style="color: #fca5a5;">Risk Indicators</h2>
+            <ul class="list-box risk-box">
+              <% (report.riskIndicators || []).forEach(function(risk) { %>
+                <li><%= risk %></li>
+              <% }); %>
+            </ul>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 30px;">
+          <!-- Improvement Plan -->
+          <div class="card improvement-plan">
+            <h2 class="section-title">Personalized Protocol</h2>
+            <ul class="list-box">
+              <% (report.improvementPlan || []).forEach(function(plan) { %>
+                <li><strong><%= plan %></strong></li>
+              <% }); %>
+            </ul>
+          </div>
+
+          <!-- Progress Tracking -->
+          <div class="card">
+            <h2 class="section-title">Progress Tracking</h2>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <% (report.progressTracking || []).forEach(function(track) { %>
+                <div style="display: flex; align-items: center;">
+                  <span class="trend-badge">↑ Updated</span>
+                  <span style="color: #e2e8f0; font-size: 14px;"><%= track %></span>
+                </div>
+              <% }); %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="disclaimer">
+        ⚠️ <strong>IMPORTANT LEGAL NOTICE:</strong> This is a wellness screening tool and not a medical diagnosis. The scores and brain age estimates are for motivational and wellness tracking purposes only. It is not intended to replace professional medical advice, diagnosis, or treatment. Seek a licensed clinician or physician for persistent symptoms. Your data is handled with strict privacy protocols.
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Chart Rendering Logic -->
+  <script>
+    // Extract data from EJS payload safely
+    const brainFunctionsRaw = <%- JSON.stringify(report.coreBrainFunctions || []) %>;
+    const lifestyleImpactsRaw = <%- JSON.stringify(report.lifestyleImpacts || []) %>;
+
+    // Default chart font config
+    Chart.defaults.color = '#94a3b8';
+    Chart.defaults.font.family = 'Inter';
+
+    // 1. Radar Chart: Core Brain Functions
+    const brainCtx = document.getElementById('brainRadarChart').getContext('2d');
+    
+    // Parse labels and scores. Fallback to 0 if NaN.
+    const brainLabels = brainFunctionsRaw.map(item => item.category);
+    const brainData = brainFunctionsRaw.map(item => parseInt(item.score) || 0);
+
+    new Chart(brainCtx, {
+      type: 'radar',
+      data: {
+        labels: brainLabels.length > 0 ? brainLabels : ['Memory', 'Focus', 'Processing', 'Executive', 'Clarity', 'Language'],
+        datasets: [{
+          label: 'Cognitive Score',
+          data: brainData.length > 0 ? brainData : [0,0,0,0,0,0],
+          backgroundColor: 'rgba(245, 158, 11, 0.2)',
+          borderColor: '#F59E0B',
+          pointBackgroundColor: '#F59E0B',
+          pointBorderColor: '#fff',
+          pointHoverBackgroundColor: '#fff',
+          pointHoverBorderColor: '#F59E0B',
+          borderWidth: 2,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          r: {
+            angleLines: { color: 'rgba(255, 255, 255, 0.1)' },
+            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+            pointLabels: { color: '#e2e8f0', font: { size: 12, weight: 600 } },
+            ticks: { display: false, min: 0, max: 100 }
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                const item = brainFunctionsRaw[context.dataIndex];
+                return `${item.score}% - ${item.rating || ''}`;
+              }
+            }
+          }
+        }
+      }
+    });
+
+    // 2. Bar Chart: Lifestyle Impacts
+    const lifeCtx = document.getElementById('lifestyleBarChart').getContext('2d');
+    
+    const lifeLabels = lifestyleImpactsRaw.map(item => item.factor);
+    const lifeData = lifestyleImpactsRaw.map(item => parseInt(item.score) || 0);
+
+    new Chart(lifeCtx, {
+      type: 'bar',
+      data: {
+        labels: lifeLabels.length > 0 ? lifeLabels : ['Sleep', 'Stress', 'Diet', 'Activity'],
+        datasets: [{
+          label: 'Impact Level',
+          data: lifeData.length > 0 ? lifeData : [0,0,0,0],
+          backgroundColor: 'rgba(16, 185, 129, 0.6)',
+          borderColor: '#10B981',
+          borderWidth: 1,
+          borderRadius: 6
+        }]
+      },
+      options: {
+        indexAxis: 'y', // Horizontal bar chart
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { 
+            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+            ticks: { color: '#94a3b8' },
+            min: 0, max: 100
+          },
+          y: { 
+            grid: { display: false },
+            ticks: { color: '#e2e8f0', font: { weight: 500 } }
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                const item = lifestyleImpactsRaw[context.dataIndex];
+                return `${item.score}% - ${item.impact || ''}`;
+              }
+            }
+          }
+        }
+      }
+    });
+
+    // PDF Export Logic
+    document.getElementById('btnDownload').addEventListener('click', function() {
+      const element = document.getElementById('reportContent');
+      const btn = document.getElementById('btnDownload');
+      
+      // Update button text to show loading
+      const originalText = btn.innerHTML;
+      btn.innerHTML = 'Generating...';
+      btn.disabled = true;
+
+      const opt = {
+        margin:       0.3,
+        filename:     'Limitless_Protocol_Report.pdf',
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true, logging: false },
+        jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+      };
+
+      // Add temporary class for PDF styling
+      document.body.classList.add('exporting-pdf');
+
+      // Add a slight delay to allow the browser to paint the new CSS before capturing
+      setTimeout(() => {
+        html2pdf().set(opt).from(element).save().then(() => {
+          // Revert styles and button after download
+          document.body.classList.remove('exporting-pdf');
+          btn.innerHTML = originalText;
+          btn.disabled = false;
+        }).catch(err => {
+          console.error('PDF Generation Error:', err);
+          document.body.classList.remove('exporting-pdf');
+          btn.innerHTML = 'Error - Try Again';
+          btn.disabled = false;
+        });
+      }, 100);
+    });
+  </script>
+</body>
+</html>
