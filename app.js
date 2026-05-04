@@ -76,25 +76,15 @@ Required JSON Structure:
 }
 `;
 
-    // Function to handle API call with fallback
-    async function generateWithFallback(promptText) {
-      try {
-        const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-        const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
-        return await model.generateContent(promptText);
-      } catch (error) {
-        console.warn("Primary API Key failed, attempting backup key...", error.message);
-        if (process.env.GEMINI_API_KEY_BACKUP) {
-          const fallbackGenAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY_BACKUP);
-          const fallbackModel = fallbackGenAI.getGenerativeModel({ model: "gemini-2.5-flash" });
-          return await fallbackModel.generateContent(promptText);
-        }
-        throw error;
-      }
+    // Function to handle API call
+    async function generateReport(promptText) {
+      const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+      const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+      return await model.generateContent(promptText);
     }
     
     // Call Gemini API
-    const result = await generateWithFallback(prompt);
+    const result = await generateReport(prompt);
     const response = await result.response;
     let text = response.text();
     
