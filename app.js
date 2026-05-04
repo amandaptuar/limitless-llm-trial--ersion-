@@ -78,8 +78,15 @@ Required JSON Structure:
 
     // Function to handle API call
     async function generateReport(promptText) {
-      const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-      const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+      const apiKey = process.env.GEMINI_API_KEY || "AIzaSyCEb-b71vP8_LNbA6JgmxBQYhKDS_bKxcc";
+      if (!apiKey) {
+        throw new Error("GEMINI_API_KEY environment variable is not set.");
+      }
+      const genAI = new GoogleGenerativeAI(apiKey);
+      const model = genAI.getGenerativeModel({ 
+        model: "gemini-2.5-flash",
+        generationConfig: { responseMimeType: "application/json" }
+      });
       return await model.generateContent(promptText);
     }
     
@@ -91,7 +98,18 @@ Required JSON Structure:
     // Clean up potential markdown formatting from JSON response
     text = text.replace(/```json/g, '').replace(/```/g, '').trim();
     
-    const reportData = JSON.parse(text);
+    let reportData;
+    try {
+      const startIndex = text.indexOf('{');
+      const endIndex = text.lastIndexOf('}');
+      if (startIndex !== -1 && endIndex !== -1) {
+        text = text.substring(startIndex, endIndex + 1);
+      }
+      reportData = JSON.parse(text);
+    } catch (parseError) {
+      console.error("Failed to parse JSON response. Raw text:", text);
+      throw new Error("Invalid JSON response from AI model.");
+    }
     
     // Render report view
     res.render('report', { report: reportData, user: formData });
