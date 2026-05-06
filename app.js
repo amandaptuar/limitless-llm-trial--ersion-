@@ -158,50 +158,13 @@ Required JSON Structure:
     
     doc.end();
 
-    const pdfUrl = `http://localhost:3000/pdfs/${pdfFileName}`;
+    const pdfUrl = `https://limitless-llm-trial-ersion-1.onrender.com/pdfs/${pdfFileName}`;
 
     res.json({ report: reportData, pdfUrl });
 
   } catch (error) {
     console.error("Error analyzing data:", error);
-    console.log("Falling back to mock data for testing purposes...");
-    
-    // Fallback Mock Data so the Dashboard can be tested even if the API key fails
-    const mockReportData = {
-      overallScore: { score: "65", ratingLevel: "Moderate (41-60)" },
-      keyInsights: [
-        "Focus and concentration need improvement.",
-        "Sleep quality is affecting daily productivity.",
-        "Stress levels are slightly elevated."
-      ],
-      riskIndicators: {
-        stressOverload: "Medium - Some noticeable signs of stress.",
-        burnoutProbability: "Low - Currently managing reasonably well.",
-        cognitiveFatigue: "Medium - Afternoon slumps reported."
-      },
-      personalizedRecommendations: [
-        "Incorporate a 10-minute mindfulness meditation daily.",
-        "Establish a stricter sleep schedule.",
-        "Take short breaks using the Pomodoro technique.",
-        "Increase daily hydration to 2.5L."
-      ],
-      improvementPlan: {
-        day7: ["Start daily meditation", "Drink 1 glass of water upon waking"],
-        day30: ["Consistent 8 hours of sleep", "Reduce screen time before bed"]
-      },
-      chartData: [
-        { subject: "Focus", A: 60, fullMark: 100 },
-        { subject: "Memory", A: 75, fullMark: 100 },
-        { subject: "Clarity", A: 65, fullMark: 100 },
-        { subject: "Emotion", A: 70, fullMark: 100 },
-        { subject: "Stress", A: 55, fullMark: 100 },
-        { subject: "Sleep", A: 50, fullMark: 100 },
-        { subject: "Productivity", A: 60, fullMark: 100 }
-      ]
-    };
-
-    // We skip PDF generation in mock mode to keep it simple, or generate a simple one
-    res.json({ report: mockReportData, pdfUrl: null, note: "Mock data used due to API key error" });
+    res.status(500).json({ error: "Failed to generate AI analysis. Please ensure the GEMINI_API_KEY is configured correctly on your server." });
   }
 });
 
